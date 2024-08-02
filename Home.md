@@ -1,1 +1,88 @@
-Welcome to the es-deep-pager wiki!
+EsDeepPager. A elasticsearch client that can perform fast deep paging queries.  
+***
+
+This project is a client for querying deep paging data in the elasticsearch cluster. The client provides a search method that accepts parameters such as index, queryDSL, source, from, size, etc., and uses these parameters to call elasticsearch's [SearchAPI](https://www.elastic.co/guide/en/elasticsearch/reference/current/search-your-data.html) to get data. Compared to calling the SearchAPI directly, this client's search method can use very large from and size parameters to quickly query pre-numbered data without placing too much load on the elasticsearch cluster, and does not require modifying the index's max_result_window setting.  
+
+This client is widely applicable and easy to use. It is designed to have only one class or file, and only relies on the minimum client officially provided by elasticsearch, so it can be easily introduced into other projects for use without causing negative impacts such as class library conflicts on the project.  
+
+# API
+## search
+Fast query method that allows very large from and size parameters, thus enabling fast deep pagination queries on very large datasets.  
+The query algorithm used by this method has a requirement for the data to be queried: the data must be a well-ordered set. All documents to be queried by this method must have at least one unique number field. The field is numeric and can be discontinuous but not repeated. When querying, a number field must be specified as a sorting condition. If the query requires multiple sorting conditions, you can add multiple unique number fields that match the order to the index in advance.  
+Reference: https://www.elastic.co/guide/en/elasticsearch/reference/current/search-your-data.html
+
+**Method signature structure：**
+```
+string[] search(string index, string query, string[] source, string sort, bool asc, long from, long size)  
+```
+Different programming languages will make adaptive adjustments to their own type characteristics.  
+
+**Parameter description:**    
+- index  
+  Type: string  
+  Required: Yes  
+  Description: The index name for query, can use wildcards, e.g. my-index-*. This will be placed in search request path. For lower versions of elasticsearch, it can contains type, e.g. my-index/my-type.  
+  Reference: https://www.elastic.co/guide/en/elasticsearch/reference/current/search-search.html  
+- query
+  Type: string  
+  Required: No  
+  Description: Query Dsl for query, this is a json formatted string, e.g. {"match_all":{}}. This parameter will become part of the query parameter in the SearchAPI request body.  
+  If not specified, the search will return all documents in the index.  
+  Reference: https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html  
+- source  
+  Type: string array  
+  Required: No  
+  Description: source filter for query, e.g. ["column1", "column2", "obj1.*", "obj2.*" ]. This will be placed in the "_source" field of the request body.  
+  If not specified, The query will return fields based on the default settings of the index.  
+- sort  
+  Type: long  
+  Required: Yes  
+  Description: The sort field for query, e.g. "id". This will be placed in the "sort" field of the request body.  
+  In order to implement fast large from parameter query, the queried data must be a well-ordered set. All the documents to be queried must have at least one unique number field, which is a numeric type and stores the unique number of each document，The available range of the number is the entire long integer, which can be negative and discontinuous, but the number of each document must not be repeated.  
+  When performing fast large from query, a unique number field must be used as sorting.  
+- asc  
+  Type: bool  
+  Required: Yes  
+  Description: Sort order of the unique number field, if true, means ascending, if false, means descending.  
+- from  
+  Type: long  
+  Required: Yes  
+  Description: Starting document offset, how many documents to skip. a non-negative number. e.g. 100000000  
+  Using this client, you can use very large from parameter without changing the default max_result_window setting of the index.  
+- size  
+  Type: long  
+  Required: Yes  
+  Description: The number of hits to return. a non-negative number. e.g. 1000000  
+  Using this client, you can use large value parameter without changing the default max_result_window setting of the index.  
+
+**Return Result:**  
+  A list of all documents that match the query. Each document is a json formatted string, you can choose your favorite json deserializer to parse it.  
+
+# Usage: 
+## java
+1. Copy DeepPageClient.java to your project. This file needs to be work in a JDK 1.8 environment or higher.  
+2. Add the dependency on [Java Low Level REST Client](https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/current/java-rest-low.html) to your project. This is the basic dependency for Java to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+```
+<dependency>
+  <groupId>org.elasticsearch.client</groupId>
+  <artifactId>elasticsearch-rest-client</artifactId>
+  <scope>provided</scope>
+</dependency>
+```
+3. Use a JavaLowLevelRestClient instance to initialize a DeepPageClient instance. The member methods of the DeepPageClient class are thread-safe. It is recommended to create a DeepPageClient singleton for use.  
+```
+DeepPageClient deepPageClient = new DeepPageClient(lowRestClient);
+```
+4. Call the search method of the DeepPageClient instance.  
+```
+List<String> results = deepPageClient.search(
+        "test_data_*",
+        null,
+        null,
+        "id",
+        true,
+        100000000,
+        10000);
+```
+
+
