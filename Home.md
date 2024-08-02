@@ -58,7 +58,7 @@ Different programming languages will make adaptive adjustments to their own type
 **Return Result:**  
   A list of all documents that match the query. Each document is a json formatted string, you can choose your favorite json deserializer to parse it.  
 
-# Usage: 
+# Usage  
 ## java
 1. Copy DeepPageClient.java to your project. This file needs to be work in a JDK 1.8 environment or higher.  
 2. Add the dependency on [Java Low Level REST Client](https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/current/java-rest-low.html) to your project. This is the basic dependency for Java to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
