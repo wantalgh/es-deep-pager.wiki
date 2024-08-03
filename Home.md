@@ -84,6 +84,6 @@ List<String> results = deepPageClient.search(
         100000000,
         10000);
 ```
-If you do not want to use elasticsearch-rest-client in your project, you can also modify the **private String postJson(String url, String json)** method of the DeepPageClient class and use your own logic to send query requests to the elasticsearch cluster.  
+If you do not want to use elasticsearch-rest-client in your project, you can also modify the **private String postJson(String url, String json)** method of the DeepPageClient class and use your own logic to send http/https requests to the elasticsearch cluster.  
 
 
