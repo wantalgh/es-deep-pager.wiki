@@ -69,6 +69,7 @@ Different programming languages will make adaptive adjustments to their own type
   <scope>provided</scope>
 </dependency>
 ```
+If you do not want to use elasticsearch-rest-client in your project, you can modify the private String postJson(String url, String json) method of the DeepPageClient class and use your own logic to send query requests to the elasticsearch cluster.
 3. Use a JavaLowLevelRestClient instance to initialize a DeepPageClient instance. The member methods of the DeepPageClient class are thread-safe. It is recommended to create a DeepPageClient singleton for use.  
 ```
 DeepPageClient deepPageClient = new DeepPageClient(lowRestClient);
