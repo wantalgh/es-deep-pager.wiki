@@ -71,7 +71,24 @@ Different programming languages will make adaptive adjustments to their own type
 ```
 3. Use a JavaLowLevelRestClient instance to initialize a DeepPageClient instance. The member methods of the DeepPageClient class are thread-safe. It is recommended to create a DeepPageClient singleton for use.  
 ```
-DeepPageClient deepPageClient = new DeepPageClient(lowRestClient);
+String scheme = "http";
+String hosts = "node1:9200,node2:9200,node3:9200";
+
+String username = "elastic";
+String password = "search";
+String auth = Base64.getEncoder().encodeToString((username + ":" + password).getBytes());
+
+HttpHost[] httpHosts = Arrays.stream(hosts.split(","))
+        .map(s -> s.split(":"))
+        .map(s -> new HttpHost(s[0], Integer.parseInt(s[1]), scheme))
+        .toArray(HttpHost[]::new);
+
+RestClient restClient = RestClient
+        .builder(httpHosts)
+        .setDefaultHeaders(new Header[]{new BasicHeader("Authorization", "Basic " + auth)})
+        .build();
+
+DeepPageClient deepPageClient = new DeepPageClient(restClient);
 ```
 4. Call the search method of the DeepPageClient instance.  
 ```
@@ -84,6 +101,37 @@ List<String> results = deepPageClient.search(
         100000000,
         10000);
 ```
-If you do not want to use elasticsearch-rest-client in your project, you can also modify the **private String postJson(String url, String json)** method of the DeepPageClient class and use your own logic to send http/https requests to the elasticsearch cluster.  
+If you do not want to use elasticsearch-rest-client in your project, you can also modify the **private String postJson(String url, String json)** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
+## dotnet
+1. Copy DeepPageClient.cs to your project. This file needs to be work in .NET Standard 2.0  
+2. Add the dependency on [elastic-transport-net](https://github.com/elastic/elastic-transport-net)to your project. This is the basic dependency for Java to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+```
+nuget install Elastic.Transport
+```
+3.  Use a Elastic.Transport.ITransport instance to initialize a DeepPageClient instance. The member methods of the DeepPageClient class are thread-safe. It is recommended to create a DeepPageClient singleton for use.  
+```
+string hosts = "node1:9200,node2:9200,node3:9200";
+string username = "elastic";
+string password = "search";
 
+Node[] nodes = hosts.Split(',').Select(x => new Node(new Uri($"http://{x}"))).ToArray();
+NodePool pool = new StaticNodePool(nodes);
+TransportConfiguration settings = new TransportConfiguration(pool)
+    .Authentication(new BasicAuthentication(username, password));
+ITransport transport = new DistributedTransport(settings);
 
+DeepPageClient deepPageClient = new DeepPageClient(transport);
+```
+4. Call the search method of the DeepPageClient instance.  
+```
+IEnumerable<string> result = deepPageClient.Search(
+    index: "test_data_*",
+    query: "{\"match_all\":{}}",
+    source: ["*"],
+    sort: "id",
+    asc: true,
+    from: 100000000,
+    size: 10000    
+);
+```
+If you do not want to use elastic-transport-net in your project, you can also modify the **private string PostJson(string url, string json)** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
