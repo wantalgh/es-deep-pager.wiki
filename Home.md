@@ -23,7 +23,7 @@ Different programming languages will make adaptive adjustments to their own type
   Required: Yes  
   Description: The index name for query, can use wildcards, e.g. my-index-*. This will be placed in search request path. For lower versions of elasticsearch, it can contains type, e.g. my-index/my-type.  
   Reference: https://www.elastic.co/guide/en/elasticsearch/reference/current/search-search.html  
-- query
+- query  
   Type: string  
   Required: No  
   Description: Query Dsl for query, this is a json formatted string, e.g. {"match_all":{}}. This parameter will become part of the query parameter in the SearchAPI request body.  
