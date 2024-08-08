@@ -103,8 +103,8 @@ List<String> results = deepPageClient.search(
 ```
 If you do not want to use elasticsearch-rest-client in your project, you can also modify the **private String postJson(String url, String json)** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
 ## dotnet
-1. Copy DeepPageClient.cs to your project. This file needs to be work in .NET Standard 2.0  
-2. Add the dependency on [elastic-transport-net](https://github.com/elastic/elastic-transport-net)to your project. This is the basic dependency for Java to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+1. Copy DeepPageClient.cs to your project. This file needs to be work in .NET Standard 2.0.  
+2. Add the dependency on [elastic-transport-net](https://github.com/elastic/elastic-transport-net) to your project. This is the basic dependency for Java to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
 ```
 nuget install Elastic.Transport
 ```
