@@ -135,3 +135,35 @@ IEnumerable<string> result = deepPageClient.Search(
 );
 ```
 If you do not want to use elastic-transport-net in your project, you can also modify the **private string PostJson(string url, string json)** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
+## python
+1. Copy deep_page_client.py to your project. This class requires Python version 3.8 or higher.  
+2. Adds a dependency on [elastic-transport-python](https://github.com/elastic/elastic-transport-python), which is the basic dependency for Python to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+```
+python -m pip install elastic-transport
+```
+3. Initialize a DeepPageClient instance using an elastic_transport.Transport instance.  
+```
+schame = "http"
+hosts = "node1:9200,node2:9200,node3:9200"
+
+username = "elastic"
+password = "search"
+
+node_urls = [ f"{schame}://{username}:{password}@{host}" for host in hosts.split(",") ]
+nodes = [ url_to_node_config(url) for url in node_urls ]
+transport = Transport(nodes)
+
+deepPageClient = DeepPageClient(transport)
+```
+4. Call the search method of the DeepPageClient instance.  
+```
+response = deepPageClient.search(
+    "test_data_*", 
+    "{\"match_all\":{}}", 
+    ["*"], 
+    "id", 
+    True, 
+    100000000, 
+    10000)
+```
+If you do not want to use elastic-transport-net in your project, you can also modify the **def __post_json(self, url: str, body: str) -> str:** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
