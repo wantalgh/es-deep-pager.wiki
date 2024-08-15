@@ -167,3 +167,50 @@ response = deepPageClient.search(
     10000)
 ```
 If you do not want to use elastic-transport-net in your project, you can also modify the **def __post_json(self, url: str, body: str) -> str:** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
+
+
+## golang
+1. Copy deep_page_client.go to your project. This file requires golang version 1.20 or higher.  
+2. Adds a dependency on [elastic-transport-go](https://github.com/elastic/elastic-transport-go), which is the basic dependency for golang to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+```
+require github.com/elastic/elastic-transport-go/v8 v8.6.0 
+```
+3. Initialize a DeepPageClient instance using an elastictransport.Client instance.  
+```
+schame := "http"
+hosts := "node1:9200,node2:9200,node3:9200"
+
+username := "elastic"
+password := "search"
+
+urls := make([]*url.URL, 0)
+
+for _, value := range strings.Split(hosts, ",") {
+	nodeUrl, _ := url.Parse(schame + "://" + value)
+	urls = append(urls, nodeUrl)
+}
+nodeConfig := elastictransport.Config{
+	URLs:     urls,
+	Username: username,
+	Password: password,
+}
+
+transport, _ := elastictransport.New(nodeConfig)
+
+deepPageClient := esdeeppager.DeepPageClient{
+	Transport: transport,
+}
+```
+4. Call the Search method of the DeepPageClient instance.  
+```
+response = deepPageClient.Search(
+	"test_data_*",
+	"{\"match_all\": {}}",
+	&[]string{"*"},
+	"id",
+	true,
+	100000000,
+	10000,
+)
+```
+If you do not want to use elastic-transport-net in your project, you can also modify the **func (client *DeepPageClient) postJson(url string, body string) (string, error)** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
