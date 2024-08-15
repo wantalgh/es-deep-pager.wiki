@@ -211,4 +211,4 @@ response = deepPageClient.Search(
 	10000,
 )
 ```
-If you do not want to use elastic-transport-go in your project, you can also modify the func (client *DeepPageClient) postJson(url string, body string) (string, error) method of the DeepPageClient file and use your logic to send http/https requests to the elasticsearch cluster.  
+If you do not want to use elastic-transport-go in your project, you can also modify the func (client *DeepPageClient) postJson(url string, body string) (string, error) method of the DeepPageClient struct and use your logic to send http/https requests to the elasticsearch cluster.  
