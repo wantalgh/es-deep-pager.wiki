@@ -229,6 +229,7 @@ let conn_pool = MultiNodePool::build(schame, hosts);
 let transport = TransportBuilder::new(conn_pool)
     .auth(Credentials::Basic(username.into(), password.into()))
     .build().unwrap();
+let client = deep_page_client::Client(transport);
 ```
 4. Call the Search method of the Client instance.  
 ```
