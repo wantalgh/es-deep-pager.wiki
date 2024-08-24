@@ -239,7 +239,7 @@ let response = client.search(
     Option::None, 
     "id", 
     true, 
-    10000, 
-    5000).await;
+    100000000, 
+    10000).await;
 ```
 If you do not want to use elastic-rs in your project, you can also modify the **async fn post(&self, url: &str, body: &str) -> Result<String, Error>** method of the Client struct and use your logic to send http/https requests to the elasticsearch cluster.  
