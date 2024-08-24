@@ -212,3 +212,33 @@ response = deepPageClient.Search(
 )
 ```
 If you do not want to use elastic-transport-go in your project, you can also modify the func (client *DeepPageClient) postJson(url string, body string) (string, error) method of the DeepPageClient struct and use your logic to send http/https requests to the elasticsearch cluster.  
+## rust
+1. Copy deep_page_client.rs to your project. This file requires rust version 2021 or higher.  
+2. Adds a dependency on [elasticsearch-rs](https://github.com/elastic/elasticsearch-rs), which is the official dependency for rust to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+```
+cargo add elasticsearch 
+```
+3. Initialize a es_deep_pager::deep_page_client::Client instance using an elastictransport.Client](elasticsearch::http::transport::Transport instance.  
+```
+let schame = "http";
+let hosts = "node1:9200,node2:9200,node3:9200";
+let username = "elastic";
+let password = "search";
+
+let conn_pool = MultiNodePool::build(schame, hosts);
+let transport = TransportBuilder::new(conn_pool)
+    .auth(Credentials::Basic(username.into(), password.into()))
+    .build().unwrap();
+```
+4. Call the Search method of the Client instance.  
+```
+let response = client.search(
+    "test_data_*", 
+    "{\"match_all\": {}}",
+    Option::None, 
+    "id", 
+    true, 
+    10000, 
+    5000).await;
+```
+If you do not want to use elastic-rs in your project, you can also modify the **async fn post(&self, url: &str, body: &str) -> Result<String, Error>** method of the Client struct and use your logic to send http/https requests to the elasticsearch cluster.  
