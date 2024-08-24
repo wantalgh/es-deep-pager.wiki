@@ -218,7 +218,7 @@ If you do not want to use elastic-transport-go in your project, you can also mod
 ```
 cargo add elasticsearch 
 ```
-3. Initialize a es_deep_pager::deep_page_client::Client instance using an elastictransport.Client](elasticsearch::http::transport::Transport instance.  
+3. Initialize a es_deep_pager::deep_page_client::Client instance using an elasticsearch::http::transport::Transport instance.  
 ```
 let schame = "http";
 let hosts = "node1:9200,node2:9200,node3:9200";
