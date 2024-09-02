@@ -243,3 +243,42 @@ let response = client.search(
     10000).await;
 ```
 If you do not want to use elastic-rs in your project, you can also modify the **async fn post(&self, url: &str, body: &str) -> Result<String, Error>** method of the Client struct and use your logic to send http/https requests to the elasticsearch cluster.  
+
+
+
+## nodejs
+1. Copy DeepPageClient.ts to your project. This file requires nodejs version 18 or higher.  
+2. Adds a dependency on [elastic-transport-js](https://github.com/elastic/elastic-transport-js), which is the official dependency for nodejs to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
+```
+npm install @elastic/transport 
+```
+3. Initialize a DeepPageClient instance using an @elastic/transport{Transport} instance.  
+```
+var schame: string = "http";
+var hosts: string = "node1:9200,node2:9200,node3:9200";
+
+var useranme: string = "elastic";
+var password: string = "search";
+
+var pool = new ClusterConnectionPool({
+    Connection: HttpConnection,
+    auth: { username: useranme, password: password },
+});
+hosts.split(",").forEach(host => pool.addConnection(schame + "://" + host));
+
+var transport = new Transport({
+    connectionPool: pool,
+});
+var client = new DeepPageClient(transport);
+```
+var response = await client.search(
+    "test_data_*", 
+    "{\"match_all\": {}}",
+    ["*"],
+    "id",
+    true,
+    100000000,
+    10000
+);
+```
+If you do not want to use elastic-rs in your project, you can also modify the **private async postJson (path: string, body: string)** method of the DeepPageClient class and use your logic to send http/https requests to the elasticsearch cluster.  
