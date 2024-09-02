@@ -243,9 +243,6 @@ let response = client.search(
     10000).await;
 ```
 If you do not want to use elastic-rs in your project, you can also modify the **async fn post(&self, url: &str, body: &str) -> Result<String, Error>** method of the Client struct and use your logic to send http/https requests to the elasticsearch cluster.  
-
-
-
 ## nodejs
 1. Copy DeepPageClient.ts to your project. This file requires nodejs version 18 or higher.  
 2. Adds a dependency on [elastic-transport-js](https://github.com/elastic/elastic-transport-js), which is the official dependency for nodejs to access elasticsearch. If the project is already using elasticsearch, this dependency should have been added.  
