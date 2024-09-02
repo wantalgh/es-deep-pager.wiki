@@ -268,6 +268,8 @@ var transport = new Transport({
 });
 var client = new DeepPageClient(transport);
 ```
+4. Call the search method of the DeepPageClient instance. 
+```
 var response = await client.search(
     "test_data_*", 
     "{\"match_all\": {}}",
